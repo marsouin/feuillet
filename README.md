@@ -3,6 +3,8 @@
 Un éditeur d'écriture pour macOS, dans l'esprit d'Ulysses, en SwiftUI natif.
 Tes textes restent de simples fichiers Markdown dans un dossier.
 
+**Télécharger** : la dernière version, signée et notarisée, est dans les [Releases](https://github.com/marsouin/feuillet/releases/latest) (DMG, macOS 14 ou plus récent, Apple Silicon et Intel).
+
 ## Lancer
 
 Il faut Xcode 16 ou plus récent (macOS 14 minimum).
@@ -93,3 +95,7 @@ L'extension Quick Look n'existe que dans l'app assemblée par les scripts : lanc
 - Les images locales d'un texte ne sont pas embarquées dans l'aperçu, ni dans les exports, ni dans Quick Look.
 - Plusieurs feuilles sélectionnées affichent leur total, pas un éditeur continu.
 - macOS seulement. Le cœur (`FeuilletCore`) est prêt à être réutilisé pour une version iPhone/iPad.
+
+## Licence
+
+Feuillet est un logiciel libre, distribué sous licence [GNU GPL v3](LICENSE) : tu peux l'utiliser, l'étudier, le modifier et le redistribuer, à condition que les versions modifiées restent sous la même licence, avec leur code source.
