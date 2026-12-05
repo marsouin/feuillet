@@ -57,7 +57,7 @@ struct MarkdownEditor: NSViewRepresentable {
         // Ne met en page que ce qui est visible : un long chapitre s'ouvre et défile sans tout calculer.
         layoutManager.allowsNonContiguousLayout = true
 
-        let textView = NSTextView(frame: .zero, textContainer: container)
+        let textView = EditorTextView(frame: .zero, textContainer: container)
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.isVerticallyResizable = true
@@ -577,5 +577,15 @@ enum EditorFont {
         let base = NSFont.systemFont(ofSize: size)
         guard let descriptor = base.fontDescriptor.withDesign(design) else { return base }
         return NSFont(descriptor: descriptor, size: size) ?? base
+    }
+}
+
+/// Le texte de l'éditeur. Un NSTextView tel quel place mal les clics après l'animation de la barre latérale
+/// (mode concentration, barre masquée) : AppKit garde une marge de gauche prise en pleine animation, et le
+/// curseur atterrit une centaine de points à droite du pointeur. Avec `mouseDown` réécrit, même pour ne rien y
+/// changer, AppKit prend un autre chemin pour les clics, et le problème disparaît.
+final class EditorTextView: NSTextView {
+    override func mouseDown(with event: NSEvent) {
+        super.mouseDown(with: event)
     }
 }
