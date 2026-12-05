@@ -417,8 +417,12 @@ final class AppModel {
         textRevision += 1
     }
 
-    private static func modificationDate(of url: URL) -> Date? {
-        try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+    /// Lue sur le disque à chaque fois : une URL garde ses valeurs en cache jusqu'au prochain tour de la boucle
+    /// d'événements, et la date lue juste après notre propre écriture serait l'ancienne (faux conflit ensuite).
+    static func modificationDate(of url: URL) -> Date? {
+        var fresh = url
+        fresh.removeAllCachedResourceValues()
+        return try? fresh.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
     }
 
     private var versionInterval: TimeInterval {

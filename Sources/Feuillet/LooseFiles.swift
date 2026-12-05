@@ -134,7 +134,7 @@ final class LooseDocument {
     }
 
     private func diskModification() -> Date? {
-        try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        AppModel.modificationDate(of: url)
     }
 
     func textDidChange(_ newText: String) {
