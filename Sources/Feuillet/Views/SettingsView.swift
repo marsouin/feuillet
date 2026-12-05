@@ -380,6 +380,23 @@ struct SettingsView: View {
         }
     }
 
+    /// Un curseur sans graduations (macOS en dessine une par cran, en rangée serrée) qui garde des crans :
+    /// la valeur est arrondie au multiple de `step` le plus proche.
+    private func stepped(_ value: Binding<Double>, by step: Double) -> Binding<Double> {
+        Binding(
+            get: { value.wrappedValue },
+            set: { value.wrappedValue = ($0 / step).rounded() * step }
+        )
+    }
+
+    /// Le zoom suit ses paliers (50 %, 67 %… 300 %) : le curseur va d'un palier à l'autre.
+    private var zoomStop: Binding<Double> {
+        Binding(
+            get: { Double(Zoom.stops.firstIndex { $0 >= zoom - 0.5 } ?? Zoom.stops.count - 1) },
+            set: { zoom = Zoom.stops[min(max(Int($0.rounded()), 0), Zoom.stops.count - 1)] }
+        )
+    }
+
     private var editorTab: some View {
         Form {
             Picker("Police", selection: $fontName) {
@@ -393,7 +410,7 @@ struct SettingsView: View {
             }
             LabeledContent("Taille") {
                 HStack {
-                    Slider(value: $fontSize, in: 12...28, step: 1)
+                    Slider(value: stepped($fontSize, by: 1), in: 12...28)
                     Text("\(Int(fontSize)) pt")
                         .monospacedDigit()
                         .frame(width: 48, alignment: .trailing)
@@ -401,20 +418,15 @@ struct SettingsView: View {
             }
             LabeledContent("Zoom") {
                 HStack {
-                    Button { Zoom.apply(-1) } label: { Image(systemName: "minus") }
-                        .disabled(zoom <= Zoom.stops.first!)
+                    Slider(value: zoomStop, in: 0...Double(Zoom.stops.count - 1))
                     Text("\(Int(zoom.rounded())) %")
                         .monospacedDigit()
-                        .frame(width: 52)
-                    Button { Zoom.apply(1) } label: { Image(systemName: "plus") }
-                        .disabled(zoom >= Zoom.stops.last!)
-                    Button("Taille réelle") { Zoom.apply(0) }
-                        .disabled(zoom == 100)
+                        .frame(width: 48, alignment: .trailing)
                 }
             }
             LabeledContent("Interligne") {
                 HStack {
-                    Slider(value: $lineHeight, in: 1.1...2.2, step: 0.05)
+                    Slider(value: stepped($lineHeight, by: 0.05), in: 1.1...2.2)
                     Text(lineHeight.formatted(.number.precision(.fractionLength(2))))
                         .monospacedDigit()
                         .frame(width: 48, alignment: .trailing)
@@ -422,7 +434,7 @@ struct SettingsView: View {
             }
             LabeledContent("Largeur du texte") {
                 HStack {
-                    Slider(value: $lineWidth, in: 480...1000, step: 20)
+                    Slider(value: stepped($lineWidth, by: 20), in: 480...1000)
                     Text("\(Int(lineWidth)) pt")
                         .monospacedDigit()
                         .frame(width: 48, alignment: .trailing)
@@ -478,7 +490,7 @@ struct SettingsView: View {
             Section("Historique") {
                 LabeledContent("Version automatique") {
                     HStack {
-                        Slider(value: $versionMinutes, in: 1...30, step: 1)
+                        Slider(value: stepped($versionMinutes, by: 1), in: 1...30)
                         Text("toutes les \(Int(versionMinutes)) min")
                             .monospacedDigit()
                             .frame(width: 130, alignment: .trailing)
