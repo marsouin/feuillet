@@ -248,7 +248,7 @@ public struct SheetGroup: Identifiable, Hashable, Sendable {
 // MARK: - Titre / aperçu
 
 public enum SheetText {
-    public static let untitled = "Sans titre"
+    public static var untitled: String { String(localized: "Sans titre") }
 
     /// Titre = première ligne non vide, sans les marqueurs Markdown.
     public static func title(of text: String) -> String {

@@ -12,9 +12,9 @@ enum ExportFormat: String, CaseIterable, Identifiable {
         switch self {
         case .pdf: return "PDF"
         case .epub: return "ePub"
-        case .html: return "Page web (HTML)"
+        case .html: return String(localized: "Page web (HTML)")
         case .docx: return "Word (.docx)"
-        case .rtf: return "Texte enrichi (.rtf)"
+        case .rtf: return String(localized: "Texte enrichi (.rtf)")
         case .markdown: return "Markdown"
         }
     }
@@ -44,7 +44,7 @@ struct ExportView: View {
     @AppStorage("exportFormat") private var formatID = ExportFormat.pdf.rawValue
     @AppStorage("exportTheme") private var themeID = ExportTheme.roman.id
     @AppStorage("exportPaper") private var paperID = PaperFormat.a4.id
-    @AppStorage("exportFrenchTypography") private var frenchTypography = true
+    @AppStorage("exportFrenchTypography") private var frenchTypography = AppLanguage.isFrench
     @AppStorage("exportTitlePage") private var titlePage = false
     @AppStorage("exportHighlights") private var keepHighlights = true
     @AppStorage(Prefs.author) private var author = ""
@@ -68,6 +68,7 @@ struct ExportView: View {
         ExportDocument(
             title: title,
             author: author,
+            language: AppLanguage.isFrench ? "fr" : "en",
             chapters: chapters,
             includeTitlePage: titlePage,
             frenchTypography: frenchTypography,
@@ -163,8 +164,9 @@ struct ExportView: View {
     private var summary: String {
         let sheets = request.sheets.count
         let words = request.sheets.reduce(0) { $0 + $1.stats.words }
-        let chapterText = chapters.count > 1 ? "\(chapters.count) chapitres" : "1 chapitre"
-        return "\(sheets) \(sheets > 1 ? "feuilles" : "feuille") · \(chapterText) · \(Fmt.words(words))"
+        let chapterText = Fmt.isSingular(Double(chapters.count)) ? String(localized: "\(chapters.count) chapitre") : String(localized: "\(chapters.count) chapitres")
+        let sheetText = Fmt.isSingular(Double(sheets)) ? String(localized: "\(sheets) feuille") : String(localized: "\(sheets) feuilles")
+        return "\(sheetText) · \(chapterText) · \(Fmt.words(words))"
     }
 
     private var failureBinding: Binding<Bool> {

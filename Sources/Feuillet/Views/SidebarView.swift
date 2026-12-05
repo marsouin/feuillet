@@ -65,7 +65,7 @@ struct SidebarView: View {
             Text("Le groupe et ses \(groupToDelete?.allSheets.count ?? 0) feuilles partent dans la corbeille du Finder.")
         }
         .sheet(item: $goalGroup) { group in
-            GoalEditor(title: "Objectif pour « \(group.name) »", initial: group.goal) { goal in
+            GoalEditor(title: String(localized: "Objectif pour « \(group.name) »"), initial: group.goal) { goal in
                 model.setGoal(goal, forGroup: group)
             }
         }
@@ -358,9 +358,9 @@ struct SidebarView: View {
 
     private var promptTitle: String {
         switch model.groupPrompt {
-        case .rename: return "Renommer le groupe"
-        case .create(let parent?): return "Nouveau groupe dans « \(parent.name) »"
-        default: return "Nouveau groupe"
+        case .rename: return String(localized: "Renommer le groupe")
+        case .create(let parent?): return String(localized: "Nouveau groupe dans « \(parent.name) »")
+        default: return String(localized: "Nouveau groupe")
         }
     }
 
@@ -509,7 +509,7 @@ struct SheetInfoView: View {
                     row("Progression", "\(goal.value(in: stats).formatted()) / \(goal.target.formatted())")
                 }
                 if sheet.glued {
-                    row("Export", "Collée à la suivante")
+                    row("Export", String(localized: "Collée à la suivante"))
                 }
                 row("Fichier", sheet.url.lastPathComponent)
             }
@@ -521,7 +521,7 @@ struct SheetInfoView: View {
         .frame(width: 300, alignment: .leading)
     }
 
-    private func row(_ label: String, _ value: String) -> some View {
+    private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
         GridRow {
             Text(label)
                 .foregroundStyle(.secondary)

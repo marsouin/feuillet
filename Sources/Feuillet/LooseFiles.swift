@@ -83,7 +83,7 @@ final class LooseDocument {
         var errorDescription: String? {
             switch self {
             case .notUTF8(let name):
-                return "« \(name) » n'est pas un texte UTF-8 : Feuillet ne l'ouvre pas, pour ne pas l'abîmer en l'enregistrant."
+                return String(localized: "« \(name) » n'est pas un texte UTF-8 : Feuillet ne l'ouvre pas, pour ne pas l'abîmer en l'enregistrant.")
             }
         }
     }

@@ -68,16 +68,19 @@ struct GoalCard: View {
     private func detail(met: Bool) -> String {
         if goal.mode == .atMost {
             let over = goal.value(in: stats) - goal.target
-            return met ? "Sous le plafond." : "\(over.formatted()) de trop."
+            let excess = over.formatted()
+            return met ? String(localized: "Sous le plafond.") : String(localized: "\(excess) de trop.")
         }
-        if met { return "Objectif atteint." }
-        var text = "Encore \(goal.remaining(for: stats).formatted())."
+        if met { return String(localized: "Objectif atteint.") }
+        let remaining = goal.remaining(for: stats).formatted()
+        var text = String(localized: "Encore \(remaining).")
         if let deadline = goal.deadline, let perDay = goal.perDay(for: stats) {
             let date = deadline.formatted(.dateTime.day().month(.abbreviated))
             if deadline < Calendar.current.startOfDay(for: Date()) {
-                text += " Échéance du \(date) dépassée."
+                text += " " + String(localized: "Échéance du \(date) dépassée.")
             } else {
-                text += " \(perDay.formatted()) par jour d'ici le \(date)."
+                let daily = perDay.formatted()
+                text += " " + String(localized: "\(daily) par jour d'ici le \(date).")
             }
         }
         return text

@@ -39,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.regular)
         AppIconSwitcher.applyAtLaunch()
         AppAppearance.applyAtLaunch()
+        _ = AppLanguage.atLaunch
         NSApp.activate(ignoringOtherApps: true)
     }
 

@@ -47,7 +47,7 @@ struct CommandPalette: View {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(Array(results.enumerated()), id: \.element.id) { index, result in
                                 if index == rankedResults.count, !passages.isEmpty {
-                                    sectionTitle("Dans le texte")
+                                    sectionTitle(String(localized: "Dans le texte"))
                                 }
                                 row(result, isSelected: index == selection)
                                     .id(result.id)
@@ -165,31 +165,31 @@ struct CommandPalette: View {
 
     private var commands: [PaletteCommand] {
         [
-            PaletteCommand(name: "Nouvelle feuille", shortcut: "⌘N", symbol: "square.and.pencil") { model.newSheet() },
-            PaletteCommand(name: "Nouveau groupe…", shortcut: "⇧⌘N", symbol: "folder.badge.plus") { model.groupPrompt = .create(parent: nil) },
-            PaletteCommand(name: "Enregistrer une version…", shortcut: "⌘S", symbol: "clock.badge.checkmark") {
+            PaletteCommand(name: String(localized: "Nouvelle feuille"), shortcut: "⌘N", symbol: "square.and.pencil") { model.newSheet() },
+            PaletteCommand(name: String(localized: "Nouveau groupe…"), shortcut: "⇧⌘N", symbol: "folder.badge.plus") { model.groupPrompt = .create(parent: nil) },
+            PaletteCommand(name: String(localized: "Enregistrer une version…"), shortcut: "⌘S", symbol: "clock.badge.checkmark") {
                 if model.editingSheetID != nil { model.isVersionPromptPresented = true }
             },
-            PaletteCommand(name: "Comparer les versions…", shortcut: "⇧⌘D", symbol: "arrow.left.arrow.right") { model.compareLatest() },
-            PaletteCommand(name: "Exporter…", shortcut: "⇧⌘E", symbol: "square.and.arrow.up") { model.requestExport() },
-            PaletteCommand(name: "Mode concentration", shortcut: "⇧⌘F", symbol: "arrow.up.left.and.arrow.down.right") { model.isFocusMode.toggle() },
-            PaletteCommand(name: "Machine à écrire", shortcut: "⇧⌘T", symbol: "text.aligncenter") { Self.toggle(Prefs.typewriter) },
-            PaletteCommand(name: "Paragraphe courant en avant", shortcut: "⇧⌘P", symbol: "text.line.first.and.arrowtriangle.forward") { Self.toggle(Prefs.focusParagraph) },
-            PaletteCommand(name: "Masquer le balisage", shortcut: "⌥⌘B", symbol: "number") { Self.toggle(Prefs.hideMarkup) },
-            PaletteCommand(name: "Agrandir le texte", shortcut: "⌘+", symbol: "plus.magnifyingglass") { Zoom.apply(1) },
-            PaletteCommand(name: "Réduire le texte", shortcut: "⌘-", symbol: "minus.magnifyingglass") { Zoom.apply(-1) },
-            PaletteCommand(name: "Taille réelle", shortcut: "⌘0", symbol: "1.magnifyingglass") { Zoom.apply(0) },
-            PaletteCommand(name: "Infos de la feuille", shortcut: "⇧⌘I", symbol: "info.circle") { model.showInfo() },
-            PaletteCommand(name: "Barre latérale", shortcut: "⌃⌘S", symbol: "sidebar.left") { Self.toggle(Prefs.showSidebar) },
-            PaletteCommand(name: "Inspecteur", shortcut: "⌥⌘I", symbol: "sidebar.trailing") { Self.toggle("showInspector") },
-            PaletteCommand(name: "Feuille précédente", shortcut: "⌥⌘↑", symbol: "chevron.up") { model.openAdjacentSheet(-1) },
-            PaletteCommand(name: "Feuille suivante", shortcut: "⌥⌘↓", symbol: "chevron.down") { model.openAdjacentSheet(1) },
-            PaletteCommand(name: "Afficher dans le Finder", shortcut: "⇧⌘R", symbol: "folder") {
+            PaletteCommand(name: String(localized: "Comparer les versions…"), shortcut: "⇧⌘D", symbol: "arrow.left.arrow.right") { model.compareLatest() },
+            PaletteCommand(name: String(localized: "Exporter…"), shortcut: "⇧⌘E", symbol: "square.and.arrow.up") { model.requestExport() },
+            PaletteCommand(name: String(localized: "Mode concentration"), shortcut: "⇧⌘F", symbol: "arrow.up.left.and.arrow.down.right") { model.isFocusMode.toggle() },
+            PaletteCommand(name: String(localized: "Machine à écrire"), shortcut: "⇧⌘T", symbol: "text.aligncenter") { Self.toggle(Prefs.typewriter) },
+            PaletteCommand(name: String(localized: "Paragraphe courant en avant"), shortcut: "⇧⌘P", symbol: "text.line.first.and.arrowtriangle.forward") { Self.toggle(Prefs.focusParagraph) },
+            PaletteCommand(name: String(localized: "Masquer le balisage"), shortcut: "⌥⌘B", symbol: "number") { Self.toggle(Prefs.hideMarkup) },
+            PaletteCommand(name: String(localized: "Agrandir le texte"), shortcut: "⌘+", symbol: "plus.magnifyingglass") { Zoom.apply(1) },
+            PaletteCommand(name: String(localized: "Réduire le texte"), shortcut: "⌘-", symbol: "minus.magnifyingglass") { Zoom.apply(-1) },
+            PaletteCommand(name: String(localized: "Taille réelle"), shortcut: "⌘0", symbol: "1.magnifyingglass") { Zoom.apply(0) },
+            PaletteCommand(name: String(localized: "Infos de la feuille"), shortcut: "⇧⌘I", symbol: "info.circle") { model.showInfo() },
+            PaletteCommand(name: String(localized: "Barre latérale"), shortcut: "⌃⌘S", symbol: "sidebar.left") { Self.toggle(Prefs.showSidebar) },
+            PaletteCommand(name: String(localized: "Inspecteur"), shortcut: "⌥⌘I", symbol: "sidebar.trailing") { Self.toggle("showInspector") },
+            PaletteCommand(name: String(localized: "Feuille précédente"), shortcut: "⌥⌘↑", symbol: "chevron.up") { model.openAdjacentSheet(-1) },
+            PaletteCommand(name: String(localized: "Feuille suivante"), shortcut: "⌥⌘↓", symbol: "chevron.down") { model.openAdjacentSheet(1) },
+            PaletteCommand(name: String(localized: "Afficher dans le Finder"), shortcut: "⇧⌘R", symbol: "folder") {
                 model.revealInFinder(model.selectedSheets.first?.url ?? model.currentGroup.url)
             },
-            PaletteCommand(name: "Flouter la fenêtre", shortcut: "⌘L", symbol: "eye.slash") { model.toggleBlur() },
-            PaletteCommand(name: "Verrouiller Feuillet", shortcut: "⌥⌘L", symbol: "lock") { model.lock() },
-            PaletteCommand(name: "Réglages…", shortcut: "⌘,", symbol: "gearshape") { openSettings() },
+            PaletteCommand(name: String(localized: "Flouter la fenêtre"), shortcut: "⌘L", symbol: "eye.slash") { model.toggleBlur() },
+            PaletteCommand(name: String(localized: "Verrouiller Feuillet"), shortcut: "⌥⌘L", symbol: "lock") { model.lock() },
+            PaletteCommand(name: String(localized: "Réglages…"), shortcut: "⌘,", symbol: "gearshape") { openSettings() },
         ]
     }
 
@@ -273,7 +273,7 @@ enum PaletteResult: Identifiable {
 
     var subtitle: String? {
         switch self {
-        case .sheet(_, let path): return path.isEmpty ? "Bibliothèque" : path
+        case .sheet(_, let path): return path.isEmpty ? String(localized: "Bibliothèque") : path
         case .group(_, let path): return path
         case .command: return nil
         case .passage(let sheet, let path, _): return path.isEmpty ? sheet.title : path + " › " + sheet.title

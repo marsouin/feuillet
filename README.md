@@ -1,100 +1,103 @@
 # Feuillet
 
-Un éditeur d'écriture pour macOS, dans l'esprit d'Ulysses, en SwiftUI natif.
-Tes textes restent de simples fichiers Markdown dans un dossier.
+A writing app for macOS in the spirit of Ulysses, built in native SwiftUI.
+Your texts stay plain Markdown files in a folder.
 
-**Télécharger** : la dernière version, signée et notarisée, est dans les [Releases](https://github.com/marsouin/feuillet/releases/latest) (DMG, macOS 14 ou plus récent, Apple Silicon et Intel).
+[Version française](README.fr.md)
 
-## Lancer
+**Download**: the latest version, signed and notarized, is in [Releases](https://github.com/marsouin/feuillet/releases/latest) (DMG, macOS 14 or later, Apple Silicon and Intel).
 
-Il faut Xcode 16 ou plus récent (macOS 14 minimum).
+## Run
+
+You need Xcode 16 or later (macOS 14 minimum).
 
 ```bash
 git clone https://github.com/marsouin/feuillet.git
 cd feuillet
-bash scripts/build-app.sh --open      # compile, crée build/Feuillet.app, lance
-bash scripts/build-app.sh --install   # idem, puis copie dans /Applications
+bash scripts/build-app.sh --open      # builds build/Feuillet.app and launches it
+bash scripts/build-app.sh --install   # same, then copies it to /Applications
 ```
 
-Pour développer : `open Package.swift` ouvre le projet dans Xcode (schéma **Feuillet**, ⌘R).
+For development: `open Package.swift` opens the project in Xcode (scheme **Feuillet**, ⌘R).
 
 ```bash
-swift test    # tests du cœur (stockage, versions, stats, export)
+swift test    # core tests (storage, versions, stats, export)
 ```
 
-## Distribuer
+## Distribute
 
 ```bash
-bash scripts/package.sh    # build/Feuillet-<version>.dmg, app universelle, signature locale
+bash scripts/package.sh    # build/Feuillet-<version>.dmg, universal app, ad hoc signature
 ```
 
-Pour que l'app s'ouvre sans avertissement chez les autres, il faut la signer avec un certificat Developer ID et la faire notariser par Apple (compte Apple Developer payant). Le script le fait si on lui donne `SIGN_ID` et `NOTARY_PROFILE` : voir son en-tête.
+For the app to open without a warning on other Macs, it must be signed with a Developer ID certificate and notarized by Apple (paid Apple Developer account). The script does this if you give it `SIGN_ID` and `NOTARY_PROFILE`: see its header.
 
-## Ce que fait l'app
+## What the app does
 
 | | |
 |---|---|
-| **Bibliothèque** | Deux colonnes, comme Writer : la barre latérale montre groupes et feuilles en un seul arbre (⌃⌘S pour la masquer, bord à tirer pour l'élargir), le texte prend le reste. Groupes et sous-groupes ; on glisse une feuille sur une autre pour la placer avant elle, ou sur un groupe pour l'y ranger ; ⌘-clic et ⇧-clic sélectionnent plusieurs feuilles d'un groupe ; ⌥⌘↑ et ⌥⌘↓ passent à la feuille précédente ou suivante. Duplication, fusion de plusieurs feuilles, scission au curseur. « Coller à la suivante » enchaîne deux feuilles sans rupture de chapitre à l'export. |
-| **Éditeur** | Markdown dont le balisage s'efface (gris clair), titres et emphases rendus en direct, colonne centrée, police/taille/interligne/largeur réglables, couleur d'accent libre (le rouge de l'icône par défaut, sélecteur maison), trois icônes d'app, teintées de la couleur d'accent dans le Dock, apparence claire ou sombre au choix, fond blanc pur en clair, transparence sur le bureau flouté, à la Writer (forte pour la barre latérale, moindre pour le texte), contraste réglable des traits, du survol et de la sélection, zoom du texte (⌘+, ⌘-, ⌘0), plan des titres discret dans la marge (survol pour les lire, clic pour y aller), mode concentration (⇧⌘F), flou de la fenêtre quand quelqu'un passe (⌘L), balisage masqué hors du paragraphe en cours (⌥⌘B, actif par défaut), machine à écrire (⇧⌘T), paragraphe courant en avant (⇧⌘P), suite automatique des listes. |
-| **Infos de la feuille** | ⇧⌘I (ou clic droit) : mots, signes, feuillets, temps de lecture, dates, objectif et fichier, dans une bulle sur la ligne de la feuille. La barre latérale, elle, ne montre que les titres. |
-| **Palette ⌘P** | Une feuille ou un groupe par son nom (recherche floue, sans tenir compte des accents), un passage dans le texte de toute la bibliothèque, ou n'importe quelle commande. Flèches, Entrée, Échap. Elle remplace la barre d'outils ; un champ « Rechercher » en haut de la barre latérale l'ouvre aussi. |
-| **Objectifs et stats** | Objectif par feuille et par groupe (au moins / au plus, mots ou signes, échéance avec rythme quotidien). Mots, signes, feuillets (1 500 signes), temps de lecture. Journal des mots écrits par jour sur 14 jours. |
-| **Versions** | Instantané automatique toutes les 5 minutes d'écriture (réglable), versions nommées avec ⌘S, comparaison mot à mot (⇧⌘D) entre deux versions ou avec le texte actuel, au fil du texte ou côte à côte, avec repli des paragraphes inchangés, restauration. L'historique s'éclaircit tout seul ; les versions nommées restent. |
-| **Sauvegarde** | Copie complète de la bibliothèque, une fois par jour, dans iCloud Drive (dossier « Sauvegardes Feuillet ») ou un dossier au choix : archive zip, ou image disque chiffrée en AES-256 avec une phrase secrète (ouvrable d'un double-clic, même sans Feuillet). Restauration dans un nouveau dossier, sans toucher à la bibliothèque en cours. |
-| **Verrouillage** | Optionnel : Touch ID ou mot de passe du Mac au lancement et après un délai à l'arrière-plan. Masque la fenêtre, ne chiffre pas les fichiers. |
-| **Export** | PDF paginé (A4, A5, Letter), ePub 3, HTML, Word, RTF, Markdown. Trois thèmes : Roman, Moderne, Manuscrit. Page de titre, espaces insécables à la française. Aperçu en direct. |
-| **Modifications extérieures** | La bibliothèque est surveillée : un fichier ajouté, renommé ou modifié par une autre app (ou par iCloud depuis un autre appareil) apparaît aussitôt, et la feuille ouverte se recharge si tu n'y as rien changé. Sinon, Feuillet demande quelle version garder ; l'autre reste dans l'historique. |
-| **Fichiers du Mac** | Feuillet peut être l'app par défaut des fichiers Markdown (Réglages › Bibliothèque). Un fichier de la bibliothèque s'ouvre dans la fenêtre principale ; un autre s'ouvre dans sa propre fenêtre et s'enregistre à sa place (sans versions ni objectifs), avec une alerte si une autre app l'a modifié entre-temps. Dans le Finder, la barre d'espace affiche les `.md` mis en page (extension Quick Look, dans la police système), sans l'en-tête YAML ni les commentaires. |
+| **Library** | Two columns, like [Writer](https://writer.computer): the sidebar shows groups and sheets in a single tree (⌃⌘S to hide it, drag its edge to widen it), and the text takes the rest. Groups and subgroups; drop a sheet on another to place it before that one, or on a group to move it there; ⌘-click and ⇧-click select several sheets in a group; ⌥⌘↑ and ⌥⌘↓ go to the previous or next sheet. Duplicate, merge several sheets, split at the cursor. "Glue to next" joins two sheets with no chapter break on export. |
+| **Editor** | Markdown whose markup fades (light gray), headings and emphasis rendered live, centered column, adjustable font, size, line spacing and width, any accent color (the icon's red by default, custom picker), three app icons tinted with the accent color in the Dock, light or dark appearance, pure white background in light mode, translucency over the blurred desktop like Writer (strong for the sidebar, lighter for the text), adjustable contrast for lines, hover and selection, text zoom (⌘+, ⌘-, ⌘0), discreet heading outline in the margin (hover to read, click to jump), Focus mode (⇧⌘F), window blur when someone walks by (⌘L), markup hidden outside the current paragraph (⌥⌘B, on by default), Typewriter mode (⇧⌘T), current paragraph highlighted (⇧⌘P), automatic list continuation. The interface is available in English and French, chosen in Settings › Appearance › Language (System, English, Français). |
+| **Sheet info** | ⇧⌘I (or right-click): words, characters, pages, reading time, dates, goal and file, in a popover on the sheet's row. The sidebar itself shows only titles. |
+| **⌘P palette** | A sheet or group by name (fuzzy search, ignoring accents), a passage in the text of the whole library, or any command. Arrow keys, Return, Escape. It replaces the toolbar; a "Search" field at the top of the sidebar also opens it. |
+| **Goals and stats** | Goals per sheet and per group (at least / at most, words or characters, deadline with a daily pace). Words, characters, pages (1,500 characters), reading time. Log of words written per day over 14 days. |
+| **Versions** | Automatic snapshot every 5 minutes of writing (adjustable), named versions with ⌘S, word-by-word comparison (⇧⌘D) between two versions or with the current text, inline or side by side, with unchanged paragraphs collapsed, restore. Older history is thinned out automatically; named versions are kept. |
+| **Backup** | Full copy of the library once a day, to iCloud Drive (folder "Feuillet Backups") or a folder of your choice: zip archive, or AES-256 encrypted disk image with a passphrase (opens with a double-click, even without Feuillet). Restores into a new folder, without touching the current library. |
+| **Lock** | Optional: Touch ID or the Mac's password at launch and after a delay in the background. Hides the window; does not encrypt the files. |
+| **Export** | Paginated PDF (A4, A5, Letter), ePub 3, HTML, Word, RTF, Markdown. Three themes: Novel, Modern, Manuscript. Title page, French-style non-breaking spaces. Live preview. |
+| **External changes** | The library is watched: a file added, renamed or changed by another app (or by iCloud from another device) shows up right away, and the open sheet reloads if you haven't changed it. Otherwise, Feuillet asks which version to keep; the other one stays in the history. |
+| **Mac files** | Feuillet can be the default app for Markdown files (Settings › Library). A file from the library opens in the main window; any other file opens in its own window and is saved in place (no versions or goals), with an alert if another app changed it in the meantime. In the Finder, the space bar shows `.md` files formatted (Quick Look extension, in the system font), without the YAML front matter or comments. |
 
-Annoter sans polluer le texte :
+Annotate without cluttering the text:
 
-- `::passage::` surligne (⇧⌘H). À l'export, le surlignage est conservé ou retiré, au choix.
-- `++note++` glisse un commentaire au fil du texte (⇧⌘M), jamais exporté.
-- Une ligne qui commence par `%%` est une note personnelle (⌘/), jamais exportée.
+- `::passage::` highlights (⇧⌘H). On export, highlights are kept or removed, as you choose.
+- `++note++` adds an inline comment (⇧⌘M), never exported.
+- A line starting with `%%` is a private note (⌘/), never exported.
 
-## Où sont mes textes
+## Where my texts live
 
-Par défaut dans `~/Documents/Feuillet` (réglable dans Réglages › Bibliothèque ; un dossier iCloud Drive fonctionne).
+By default in `~/Documents/Feuillet` (change it in Settings › Library; an iCloud Drive folder works).
 
 ```
 Feuillet/
-  .feuillet/              versions (par feuille) et journal d'écriture
-  .feuillet.json          ordre, objectifs et identifiants du dossier
-  Une feuille.md
-  Roman/
+  .feuillet/              versions (per sheet) and writing log
+  .feuillet.json          order, goals and identifiers for the folder
+  A sheet.md
+  Novel/
     .feuillet.json
-    Chapitre 1.md
+    Chapter 1.md
 ```
 
-- Un groupe est un dossier, une feuille est un fichier `.md`. Le fichier porte le titre de la feuille (sa première ligne).
-- Tout fichier `.md` déposé dans le dossier apparaît dans l'app : pour venir d'Ulysses, exporte ta bibliothèque en Markdown et copie-la ici.
-- Les fichiers cachés ne contiennent que l'ordre, les objectifs et l'historique. Les supprimer ne touche pas aux textes.
-- Supprimer une feuille ou un groupe l'envoie dans la corbeille du Finder.
+- A group is a folder, a sheet is a `.md` file. The file is named after the sheet's title (its first line).
+- Any `.md` file dropped in the folder appears in the app: to move from Ulysses, export your library as Markdown and copy it here.
+- The hidden files only hold the order, goals and history. Deleting them does not touch the texts.
+- Deleting a sheet or group moves it to the Finder's Trash.
 
 ## Code
 
 ```
-Sources/FeuilletCore/       Foundation pur, testé : modèle, stockage, versions, diff, stats, rendu Markdown (cmark-gfm), HTML/ePub
-Sources/Feuillet/           L'app : SwiftUI + un NSTextView (TextKit 1) pour l'éditeur
-Sources/FeuilletQuickLook/  L'extension Quick Look, embarquée dans Feuillet.app/Contents/PlugIns
+Sources/FeuilletCore/       Pure Foundation, tested: model, storage, versions, diff, stats, Markdown rendering (cmark-gfm), HTML/ePub
+Sources/Feuillet/           The app: SwiftUI plus an NSTextView (TextKit 1) for the editor
+Sources/FeuilletQuickLook/  The Quick Look extension, embedded in Feuillet.app/Contents/PlugIns
 Tests/FeuilletCoreTests
-scripts/assemble.sh         Assemblage et signature de l'app, commun à build-app.sh et package.sh
+scripts/assemble.sh         App assembly and signing, shared by build-app.sh and package.sh
+Support/Localization/       English translation (en.lproj); the keys are the French strings of the source code
 ```
 
-L'extension Quick Look n'existe que dans l'app assemblée par les scripts : lancée depuis Xcode ou `swift run`, l'app n'en a pas. Après `--install`, si la barre d'espace montre encore le texte brut, `qlmanage -r` vide le cache de Quick Look.
+The Quick Look extension only exists in the app assembled by the scripts: launched from Xcode or `swift run`, the app doesn't have it. After `--install`, if the space bar still shows raw text, `qlmanage -r` clears the Quick Look cache.
 
 ## Performance
 
-- L'éditeur ne met en page que ce qui est visible, et ne recolore que le paragraphe touché (ou le bloc de code qui le contient).
-- Les stats et le plan se recalculent après une pause de 150 ms dans la frappe, pas à chaque touche.
-- Titre, aperçu et stats de chaque feuille sont gardés en cache (`~/Library/Caches/fyi.alexis.feuillet`) : au lancement et à chaque rechargement, seuls les fichiers modifiés sont relus.
+- The editor only lays out what is visible, and only recolors the edited paragraph (or the code block that contains it).
+- Stats and the outline are recomputed after a 150 ms pause in typing, not on every keystroke.
+- Each sheet's title, preview and stats are cached (`~/Library/Caches/fyi.alexis.feuillet`): at launch and on each reload, only changed files are read again.
 
-## Limites connues
+## Known limitations
 
-- Les images locales d'un texte ne sont pas embarquées dans l'aperçu, ni dans les exports, ni dans Quick Look.
-- Plusieurs feuilles sélectionnées affichent leur total, pas un éditeur continu.
-- macOS seulement. Le cœur (`FeuilletCore`) est prêt à être réutilisé pour une version iPhone/iPad.
+- Local images in a text are not embedded in the preview, the exports or Quick Look.
+- Several selected sheets show their total, not a continuous editor.
+- macOS only. The core (`FeuilletCore`) is ready to be reused for an iPhone/iPad version.
 
-## Licence
+## License
 
-Feuillet est un logiciel libre, distribué sous licence [GNU GPL v3](LICENSE) : tu peux l'utiliser, l'étudier, le modifier et le redistribuer, à condition que les versions modifiées restent sous la même licence, avec leur code source.
+Feuillet is free software, distributed under the [GNU GPL v3](LICENSE) license: you can use, study, modify and redistribute it, provided that modified versions stay under the same license, with their source code.

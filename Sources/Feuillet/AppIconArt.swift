@@ -13,9 +13,9 @@ enum AppIcon: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .encre: return "Encre"
-        case .papier: return "Papier"
-        case .vermillon: return "Vermillon"
+        case .encre: return String(localized: "Encre")
+        case .papier: return String(localized: "Papier")
+        case .vermillon: return String(localized: "Vermillon")
         }
     }
 

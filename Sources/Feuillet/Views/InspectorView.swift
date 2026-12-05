@@ -52,7 +52,7 @@ private struct GoalsPanel: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 if let sheet = model.editingSheet {
-                    section("Feuille") {
+                    section(String(localized: "Feuille")) {
                         if let goal = sheet.goal {
                             GoalCard(goal: goal, stats: model.liveStats) { editing = .sheet(sheet) }
                         } else {
@@ -61,7 +61,7 @@ private struct GoalsPanel: View {
                     }
                 }
 
-                section(group.id == LibraryStore.rootID ? "Bibliothèque" : "Groupe « \(group.name) »") {
+                section(group.id == LibraryStore.rootID ? String(localized: "Bibliothèque") : String(localized: "Groupe « \(group.name) »")) {
                     if let goal = group.goal {
                         GoalCard(goal: goal, stats: group.totalStats) { editing = .group(group) }
                     } else {
@@ -69,11 +69,11 @@ private struct GoalsPanel: View {
                     }
                 }
 
-                section("Statistiques") {
+                section(String(localized: "Statistiques")) {
                     StatsGrid(stats: model.editingSheet == nil ? group.totalStats : model.liveStats)
                 }
 
-                section("Écriture") {
+                section(String(localized: "Écriture")) {
                     WritingChart(days: model.recentDays, today: model.todayWords, streak: model.streak)
                 }
             }
@@ -82,11 +82,11 @@ private struct GoalsPanel: View {
         .sheet(item: $editing) { target in
             switch target {
             case .sheet(let sheet):
-                GoalEditor(title: "Objectif pour « \(sheet.title) »", initial: sheet.goal) { goal in
+                GoalEditor(title: String(localized: "Objectif pour « \(sheet.title) »"), initial: sheet.goal) { goal in
                     model.setGoal(goal, forSheet: sheet.id)
                 }
             case .group(let group):
-                GoalEditor(title: "Objectif pour « \(group.name) »", initial: group.goal) { goal in
+                GoalEditor(title: String(localized: "Objectif pour « \(group.name) »"), initial: group.goal) { goal in
                     model.setGoal(goal, forGroup: group)
                 }
             }
@@ -117,12 +117,12 @@ private struct StatsGrid: View {
             row("Phrases", stats.sentences.formatted())
             row("Paragraphes", stats.paragraphs.formatted())
             row("Feuillets (1 500 signes)", stats.feuillets.formatted(.number.precision(.fractionLength(1))))
-            row("Lecture", Fmt.readingTime(stats.readingTime).replacingOccurrences(of: " de lecture", with: ""))
+            row("Lecture", Fmt.duration(stats.readingTime))
         }
         .font(.callout)
     }
 
-    private func row(_ label: String, _ value: String) -> some View {
+    private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
         GridRow {
             Text(label)
                 .foregroundStyle(.secondary)

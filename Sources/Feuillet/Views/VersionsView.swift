@@ -219,7 +219,7 @@ struct VersionCompareView: View {
         .padding(.vertical, 12)
     }
 
-    private func sidePicker(_ title: String, selection: Binding<VersionSide>) -> some View {
+    private func sidePicker(_ title: LocalizedStringKey, selection: Binding<VersionSide>) -> some View {
         HStack(spacing: 6) {
             Text(title)
                 .foregroundStyle(.secondary)
@@ -294,9 +294,9 @@ struct VersionCompareView: View {
     }
 
     private var emptyMessage: String {
-        if before == after { return "Choisis deux états différents à comparer." }
-        if textsAreEqual { return "Ces deux états contiennent exactement le même texte." }
-        return "Seuls des sauts de ligne diffèrent entre ces deux états."
+        if before == after { return String(localized: "Choisis deux états différents à comparer.") }
+        if textsAreEqual { return String(localized: "Ces deux états contiennent exactement le même texte.") }
+        return String(localized: "Seuls des sauts de ligne diffèrent entre ces deux états.")
     }
 
     /// Sous l'en-tête : le nom des deux colonnes, ou le code couleur.
@@ -463,9 +463,9 @@ struct VersionCompareView: View {
     private func name(of side: VersionSide) -> String {
         switch side {
         case .current:
-            return "Texte actuel"
+            return String(localized: "Texte actuel")
         case .version:
-            return version(for: side).map { name(of: $0) } ?? "Version supprimée"
+            return version(for: side).map { name(of: $0) } ?? String(localized: "Version supprimée")
         }
     }
 

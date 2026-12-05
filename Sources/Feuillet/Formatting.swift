@@ -3,24 +3,38 @@ import AppKit
 import FeuilletCore
 
 enum Fmt {
+    /// Singulier ou pluriel selon la langue de l'interface : en français, 0 et 1 sont au singulier ;
+    /// en anglais, seul 1 l'est.
+    static func isSingular(_ value: Double) -> Bool {
+        AppLanguage.isFrench ? abs(value) < 2 : value == 1
+    }
+
     static func words(_ count: Int) -> String {
-        "\(count.formatted()) \(abs(count) > 1 ? "mots" : "mot")"
+        count.formatted() + " " + (isSingular(Double(count)) ? String(localized: "mot") : String(localized: "mots"))
     }
 
     static func characters(_ count: Int) -> String {
-        "\(count.formatted()) \(abs(count) > 1 ? "signes" : "signe")"
+        count.formatted() + " " + (isSingular(Double(count)) ? String(localized: "signe") : String(localized: "signes"))
     }
 
+    /// Feuillets de 1 500 signes (« pages » en anglais).
     static func feuillets(_ value: Double) -> String {
         let text = value.formatted(.number.precision(.fractionLength(1)))
-        return "\(text) \(value >= 2 ? "feuillets" : "feuillet")"
+        return text + " " + (isSingular(value) ? String(localized: "feuillet") : String(localized: "feuillets"))
+    }
+
+    /// Durée courte : « 12 min », « 1 h 05 ».
+    static func duration(_ seconds: TimeInterval) -> String {
+        let minutes = Int((seconds / 60).rounded(.up))
+        if minutes < 1 { return String(localized: "moins d'une minute") }
+        if minutes < 60 { return "\(minutes) min" }
+        return "\(minutes / 60) h " + String(format: "%02d", minutes % 60)
     }
 
     static func readingTime(_ seconds: TimeInterval) -> String {
-        let minutes = Int((seconds / 60).rounded(.up))
-        if minutes < 1 { return "moins d'une minute" }
-        if minutes < 60 { return "\(minutes) min de lecture" }
-        return "\(minutes / 60) h \(String(format: "%02d", minutes % 60)) de lecture"
+        if seconds <= 0 { return duration(seconds) }
+        let time = duration(seconds)
+        return String(localized: "\(time) de lecture")
     }
 
     static func signed(_ delta: Int) -> String {
@@ -29,7 +43,60 @@ enum Fmt {
 
     static func goalSummary(_ goal: Goal) -> String {
         let amount = goal.unit == .words ? words(goal.target) : characters(goal.target)
-        return (goal.mode == .atLeast ? "Au moins " : "Au plus ") + amount
+        return goal.mode == .atLeast ? String(localized: "Au moins \(amount)") : String(localized: "Au plus \(amount)")
+    }
+}
+
+/// Langue de l'interface : celle du Mac, ou anglais ou français quel que soit le réglage du Mac.
+/// Elle se règle par la clé AppleLanguages des préférences de l'app, lue par macOS au lancement :
+/// le changement prend effet au redémarrage de Feuillet.
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case system, english, french
+
+    var id: String { rawValue }
+
+    /// Chaque langue est écrite dans sa propre langue, comme dans les réglages de macOS.
+    var name: String {
+        switch self {
+        case .system: return String(localized: "Système")
+        case .english: return "English"
+        case .french: return "Français"
+        }
+    }
+
+    private static let key = "AppleLanguages"
+
+    static var current: AppLanguage {
+        guard let stored = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?[key] as? [String],
+              let first = stored.first else { return .system }
+        return first.hasPrefix("fr") ? .french : .english
+    }
+
+    /// La langue en vigueur depuis le lancement : un changement ne s'applique qu'au redémarrage.
+    /// (Lue une fois, au premier accès, avant tout changement : AppDelegate y touche au lancement.)
+    static let atLaunch = AppLanguage.current
+
+    static func apply(_ language: AppLanguage) {
+        switch language {
+        case .system: UserDefaults.standard.removeObject(forKey: key)
+        case .english: UserDefaults.standard.set(["en"], forKey: key)
+        case .french: UserDefaults.standard.set(["fr"], forKey: key)
+        }
+    }
+
+    /// La langue dans laquelle l'interface est affichée en ce moment.
+    static var isFrench: Bool {
+        (Bundle.main.preferredLocalizations.first ?? "fr").hasPrefix("fr")
+    }
+
+    /// Relance Feuillet (pour appliquer une nouvelle langue).
+    @MainActor
+    static func relaunch() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
     }
 }
 
@@ -41,9 +108,9 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .system: return "Système"
-        case .light: return "Claire"
-        case .dark: return "Sombre"
+        case .system: return String(localized: "Système")
+        case .light: return String(localized: "Claire")
+        case .dark: return String(localized: "Sombre")
         }
     }
 

@@ -45,7 +45,7 @@ struct OutlineRail: View {
         } label: {
             HStack(spacing: 8) {
                 if isExpanded {
-                    Text(heading.title.isEmpty ? "Sans titre" : heading.title)
+                    Text(heading.title.isEmpty ? SheetText.untitled : heading.title)
                         .font(.callout)
                         .foregroundStyle(heading.level <= 2 ? .secondary : .tertiary)
                         .lineLimit(1)

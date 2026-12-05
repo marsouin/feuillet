@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.zoom) private var zoom = 100.0
     @AppStorage(Prefs.transparency) private var transparency = 0.0
     @AppStorage(Prefs.contrast) private var contrast = 0.16
+    @State private var language = AppLanguage.current
     @AppStorage(Prefs.lineHeight) private var lineHeight = 1.5
     @AppStorage(Prefs.lineWidth) private var lineWidth = 680.0
     @AppStorage(Prefs.versionMinutes) private var versionMinutes = 5.0
@@ -81,7 +82,7 @@ struct SettingsView: View {
                         .textSelection(.enabled)
                 }
                 LabeledContent("Dernière sauvegarde") {
-                    Text(model.backups.first.map(backupLabel) ?? "Aucune")
+                    Text(model.backups.first.map(backupLabel) ?? String(localized: "Aucune"))
                         .foregroundStyle(.secondary)
                 }
                 HStack {
@@ -153,7 +154,7 @@ struct SettingsView: View {
         .sheet(isPresented: $isPassphraseSheetPresented) {
             PassphraseSheet { passphrase in
                 if let problem = BackupSecret.save(passphrase) {
-                    model.backupMessage = "La phrase secrète n'a pas pu être enregistrée dans le trousseau : \(problem)"
+                    model.backupMessage = String(localized: "La phrase secrète n'a pas pu être enregistrée dans le trousseau : \(problem)")
                 } else {
                     backupEncrypted = true
                     model.backupMessage = nil
@@ -208,16 +209,17 @@ struct SettingsView: View {
     }
 
     private var backupExplanation: String {
-        let place = model.isBackupInICloud ? "dans iCloud Drive" : "dans ce dossier"
+        let place = model.isBackupInICloud ? String(localized: "dans iCloud Drive") : String(localized: "dans ce dossier")
         let format = backupEncrypted
-            ? "une image disque chiffrée (.dmg) : un double-clic et ta phrase secrète suffisent à l'ouvrir, même sans Feuillet. Sans la phrase, elle est perdue"
-            : "une archive zip en clair"
-        return "Chaque sauvegarde est complète (textes, ordre, objectifs, versions) et déposée \(place). C'est \(format). Feuillet les garde toutes pendant 7 jours, puis une par semaine pendant 2 mois, puis une par mois."
+            ? String(localized: "une image disque chiffrée (.dmg) : un double-clic et ta phrase secrète suffisent à l'ouvrir, même sans Feuillet. Sans la phrase, elle est perdue")
+            : String(localized: "une archive zip en clair")
+        return String(localized: "Chaque sauvegarde est complète (textes, ordre, objectifs, versions) et déposée \(place). C'est \(format). Feuillet les garde toutes pendant 7 jours, puis une par semaine pendant 2 mois, puis une par mois.")
     }
 
     private var restoreTitle: String {
-        guard let backup = backupToRestore else { return "Restaurer cette sauvegarde ?" }
-        return "Restaurer la sauvegarde du \(backup.date.formatted(date: .abbreviated, time: .shortened)) ?"
+        guard let backup = backupToRestore else { return String(localized: "Restaurer cette sauvegarde ?") }
+        let date = backup.date.formatted(date: .abbreviated, time: .shortened)
+        return String(localized: "Restaurer la sauvegarde du \(date) ?")
     }
 
     private var restoreBinding: Binding<Bool> {
@@ -230,7 +232,7 @@ struct SettingsView: View {
     private func backupLabel(_ backup: LibraryBackup) -> String {
         let date = backup.date.formatted(date: .abbreviated, time: .shortened)
         let size = ByteCountFormatter.string(fromByteCount: Int64(backup.bytes), countStyle: .file)
-        return "\(date) · \(size)\(backup.isEncrypted ? " · chiffrée" : "")"
+        return "\(date) · \(size)" + (backup.isEncrypted ? " · " + String(localized: "chiffrée") : "")
     }
 
     private func chooseBackupFolder() {
@@ -240,8 +242,8 @@ struct SettingsView: View {
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         panel.directoryURL = model.backupFolder.deletingLastPathComponent()
-        panel.prompt = "Choisir"
-        panel.message = "Choisis le dossier qui recevra les sauvegardes de Feuillet."
+        panel.prompt = String(localized: "Choisir")
+        panel.message = String(localized: "Choisis le dossier qui recevra les sauvegardes de Feuillet.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         backupFolderPath = url.path
         model.refreshBackups()
@@ -257,6 +259,16 @@ struct SettingsView: View {
         )
     }
 
+    private var languageBinding: Binding<AppLanguage> {
+        Binding(
+            get: { language },
+            set: {
+                AppLanguage.apply($0)
+                language = $0
+            }
+        )
+    }
+
     private var appearanceTab: some View {
         Form {
             Section("Apparence") {
@@ -266,6 +278,22 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                Picker("Langue", selection: languageBinding) {
+                    ForEach(AppLanguage.allCases) { choice in
+                        Text(choice.name).tag(choice)
+                    }
+                }
+                .pickerStyle(.segmented)
+                if language != AppLanguage.atLaunch {
+                    HStack {
+                        Text("La nouvelle langue s'applique au prochain lancement.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Relancer Feuillet") { AppLanguage.relaunch() }
+                            .controlSize(.small)
+                    }
+                }
                 LabeledContent("Transparence") {
                     HStack {
                         Slider(value: $transparency, in: 0...1)
@@ -471,8 +499,8 @@ struct SettingsView: View {
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         panel.directoryURL = model.libraryURL
-        panel.prompt = "Choisir"
-        panel.message = "Choisis le dossier qui contiendra ta bibliothèque Feuillet."
+        panel.prompt = String(localized: "Choisir")
+        panel.message = String(localized: "Choisis le dossier qui contiendra ta bibliothèque Feuillet.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         model.changeLibrary(to: url)
     }
@@ -488,8 +516,8 @@ struct PassphraseSheet: View {
     @State private var second = ""
 
     private var problem: String? {
-        if first.count < 8 { return "Au moins 8 caractères." }
-        if first != second { return "Les deux saisies ne sont pas identiques." }
+        if first.count < 8 { return String(localized: "Au moins 8 caractères.") }
+        if first != second { return String(localized: "Les deux saisies ne sont pas identiques.") }
         return nil
     }
 

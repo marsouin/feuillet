@@ -8,9 +8,9 @@ enum ExportError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .previewNotReady: return "L'aperçu n'est pas encore prêt. Réessaie dans un instant."
-        case .pdfFailed: return "La création du PDF a échoué."
-        case .conversionFailed: return "La conversion du document a échoué."
+        case .previewNotReady: return String(localized: "L'aperçu n'est pas encore prêt. Réessaie dans un instant.")
+        case .pdfFailed: return String(localized: "La création du PDF a échoué.")
+        case .conversionFailed: return String(localized: "La conversion du document a échoué.")
         }
     }
 }
@@ -23,7 +23,7 @@ struct PaperFormat: Identifiable, Hashable {
     let margin: CGFloat
 
     static let a4 = PaperFormat(id: "A4", name: "A4", size: NSSize(width: 595.28, height: 841.89), margin: 71)
-    static let a5 = PaperFormat(id: "A5", name: "A5 (livre de poche)", size: NSSize(width: 419.53, height: 595.28), margin: 48)
+    static let a5 = PaperFormat(id: "A5", name: String(localized: "A5 (livre de poche)"), size: NSSize(width: 419.53, height: 595.28), margin: 48)
     static let letter = PaperFormat(id: "Letter", name: "US Letter", size: NSSize(width: 612, height: 792), margin: 72)
     static let all = [a4, a5, letter]
 

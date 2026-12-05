@@ -55,7 +55,7 @@ public final class LibraryStore {
 
     public func loadTree() throws -> SheetGroup {
         seenSummaryKeys = []
-        var rootGroup = try loadGroup(at: root, id: Self.rootID, name: "Bibliothèque")
+        var rootGroup = try loadGroup(at: root, id: Self.rootID, name: String(localized: "Bibliothèque"))
         rootGroup.goal = readMeta(root).goal
         // Les feuilles disparues sortent du cache.
         let stale = Set(summaries.keys).subtracting(seenSummaryKeys)
@@ -362,14 +362,14 @@ public enum LibraryError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .unknownItem(let name): return "Élément introuvable dans la bibliothèque : \(name)"
-        case .zipFailed(let code): return "La création de l'archive a échoué (zip, code \(code))."
-        case .unzipFailed(let code): return "L'archive n'a pas pu être ouverte (unzip, code \(code))."
-        case .backupInsideLibrary: return "Le dossier de sauvegarde ne peut pas se trouver dans la bibliothèque elle-même."
-        case .restoreTargetExists(let name): return "Un dossier « \(name) » existe déjà."
-        case .encryptionFailed(let code): return "Le chiffrement de la sauvegarde a échoué (hdiutil, code \(code))."
-        case .encryptionUnavailable: return "Les sauvegardes chiffrées ne sont disponibles que sur macOS."
-        case .wrongPassphrase: return "Phrase secrète incorrecte, ou sauvegarde illisible."
+        case .unknownItem(let name): return String(localized: "Élément introuvable dans la bibliothèque : \(name)")
+        case .zipFailed(let code): return String(localized: "La création de l'archive a échoué (zip, code \(code)).")
+        case .unzipFailed(let code): return String(localized: "L'archive n'a pas pu être ouverte (unzip, code \(code)).")
+        case .backupInsideLibrary: return String(localized: "Le dossier de sauvegarde ne peut pas se trouver dans la bibliothèque elle-même.")
+        case .restoreTargetExists(let name): return String(localized: "Un dossier « \(name) » existe déjà.")
+        case .encryptionFailed(let code): return String(localized: "Le chiffrement de la sauvegarde a échoué (hdiutil, code \(code)).")
+        case .encryptionUnavailable: return String(localized: "Les sauvegardes chiffrées ne sont disponibles que sur macOS.")
+        case .wrongPassphrase: return String(localized: "Phrase secrète incorrecte, ou sauvegarde illisible.")
         }
     }
 }

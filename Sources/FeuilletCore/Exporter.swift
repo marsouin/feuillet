@@ -37,7 +37,7 @@ public struct ExportTheme: Identifiable, Hashable, Sendable {
     public let summary: String
     let css: String
 
-    public static let roman = ExportTheme(id: "roman", name: "Roman", summary: "Sérif, justifié, alinéas : la page d'un livre.", css: """
+    public static let roman = ExportTheme(id: "roman", name: String(localized: "Roman"), summary: String(localized: "Sérif, justifié, alinéas : la page d'un livre."), css: """
     body { font-family: "Iowan Old Style", "Palatino", "Hoefler Text", Georgia, serif; font-size: 11.5pt; line-height: 1.5; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
     p { margin: 0; text-indent: 1.4em; }
     h1 + p, h2 + p, h3 + p, hr + p, blockquote + p, p:first-child { text-indent: 0; }
@@ -47,7 +47,7 @@ public struct ExportTheme: Identifiable, Hashable, Sendable {
     blockquote { font-style: italic; margin: 1.2em 2em; }
     """)
 
-    public static let moderne = ExportTheme(id: "moderne", name: "Moderne", summary: "Sans sérif, aéré : notes, articles, documents de travail.", css: """
+    public static let moderne = ExportTheme(id: "moderne", name: String(localized: "Moderne"), summary: String(localized: "Sans sérif, aéré : notes, articles, documents de travail."), css: """
     body { font-family: -apple-system, "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.55; }
     p { margin: 0 0 0.85em; }
     h1 { font-size: 2em; font-weight: 700; letter-spacing: -0.01em; margin: 1.6em 0 0.6em; line-height: 1.15; }
@@ -56,7 +56,7 @@ public struct ExportTheme: Identifiable, Hashable, Sendable {
     blockquote { border-left: 3px solid #bbb; margin: 1em 0; padding: 0.1em 0 0.1em 1em; color: #444; }
     """)
 
-    public static let manuscrit = ExportTheme(id: "manuscrit", name: "Manuscrit", summary: "Courier, double interligne : le format des envois aux éditeurs.", css: """
+    public static let manuscrit = ExportTheme(id: "manuscrit", name: String(localized: "Manuscrit"), summary: String(localized: "Courier, double interligne : le format des envois aux éditeurs."), css: """
     body { font-family: "Courier Prime", "Courier New", Courier, monospace; font-size: 12pt; line-height: 2; }
     p { margin: 0; text-indent: 2.5em; }
     h1 + p, h2 + p, h3 + p, hr + p, p:first-child { text-indent: 0; }
@@ -314,15 +314,16 @@ public enum Exporter {
             navItems.append("<li><a href=\"\(id).xhtml\">\(escape(chapter.title))</a></li>")
         }
 
+        let contentsTitle = String(localized: "Sommaire")
         let nav = """
         <nav epub:type="toc" id="toc">
-        <h1>Sommaire</h1>
+        <h1>\(contentsTitle)</h1>
         <ol>
         \(navItems.joined(separator: "\n"))
         </ol>
         </nav>
         """
-        try write(page(title: "Sommaire", body: nav), oebps.appendingPathComponent("nav.xhtml"))
+        try write(page(title: contentsTitle, body: nav), oebps.appendingPathComponent("nav.xhtml"))
 
         let stamp = ISO8601DateFormatter()
         stamp.formatOptions = [.withInternetDateTime]

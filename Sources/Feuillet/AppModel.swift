@@ -94,7 +94,7 @@ enum BackupSecret {
         if status == errSecItemNotFound {
             var item = query
             item[kSecValueData as String] = data
-            item[kSecAttrLabel as String] = "Feuillet (sauvegardes chiffrées)"
+            item[kSecAttrLabel as String] = String(localized: "Feuillet (sauvegardes chiffrées)")
             status = SecItemAdd(item as CFDictionary, nil)
         }
         if status != errSecSuccess {
@@ -102,11 +102,11 @@ enum BackupSecret {
             SecItemDelete(query as CFDictionary)
             var item = query
             item[kSecValueData as String] = data
-            item[kSecAttrLabel as String] = "Feuillet (sauvegardes chiffrées)"
+            item[kSecAttrLabel as String] = String(localized: "Feuillet (sauvegardes chiffrées)")
             status = SecItemAdd(item as CFDictionary, nil)
         }
         guard status != errSecSuccess else { return nil }
-        let detail = (SecCopyErrorMessageString(status, nil) as String?) ?? "erreur inconnue"
+        let detail = (SecCopyErrorMessageString(status, nil) as String?) ?? String(localized: "erreur inconnue")
         return "\(detail) (code \(status))"
     }
 }
@@ -149,7 +149,7 @@ struct VersionComparison: Identifiable {
 final class AppModel {
     // MARK: État observé
 
-    var root = SheetGroup(id: LibraryStore.rootID, url: URL(fileURLWithPath: NSTemporaryDirectory()), name: "Bibliothèque")
+    var root = SheetGroup(id: LibraryStore.rootID, url: URL(fileURLWithPath: NSTemporaryDirectory()), name: String(localized: "Bibliothèque"))
     var selectedGroupID: UUID? = LibraryStore.rootID
     var selectedSheetIDs: Set<UUID> = []
 
@@ -296,7 +296,17 @@ final class AppModel {
 
     private func seedIfEmpty() {
         guard root.sheets.isEmpty, root.groups.isEmpty else { return }
-        let welcome = """
+        let welcome = AppLanguage.isFrench ? Self.welcomeFrench : Self.welcomeEnglish
+        if let id = try? store.createSheet(in: root.url, text: welcome) {
+            journal.setBaseline(TextStats(text: welcome).words, for: id)
+            reload()
+            selectedSheetIDs = [id]
+            selectionDidChange()
+        }
+    }
+
+    /// La feuille de bienvenue, dans la langue de l'interface.
+    private static let welcomeFrench = """
         # Bienvenue dans Feuillet
 
         Une feuille, c'est un fichier Markdown dans ta bibliothèque. La première ligne lui sert de titre.
@@ -313,13 +323,24 @@ final class AppModel {
         > Écris d'abord, mets en forme ensuite.
 
         """
-        if let id = try? store.createSheet(in: root.url, text: welcome) {
-            journal.setBaseline(TextStats(text: welcome).words, for: id)
-            reload()
-            selectedSheetIDs = [id]
-            selectionDidChange()
-        }
-    }
+
+    private static let welcomeEnglish = """
+        # Welcome to Feuillet
+
+        A sheet is a Markdown file in your library. Its first line is its title.
+
+        - **⌘N** creates a sheet, **⇧⌘N** a group.
+        - Drag sheets to reorder them; "Glue to next" joins them at export.
+        - **⌘S** saves a named version. Everything else is saved on its own, with an automatic history.
+        - **⇧⌘E** exports to PDF, ePub, HTML, Word or Markdown.
+
+        To ::highlight a passage::, press ⇧⌘H. To slip a note into the text ++like this one++, press ⇧⌘M.
+
+        %% A line that starts with two percent signs is a note to yourself. Like notes between ++, it never goes out at export.
+
+        > Write first, format later.
+
+        """
 
     func changeLibrary(to url: URL) {
         closeEditingSheet()
@@ -569,7 +590,7 @@ final class AppModel {
             let current = targets.map { root.findSheet($0.id) ?? $0 }
             // Filet de sécurité : la première feuille garde une version d'avant fusion.
             let firstText = try store.readText(at: current[0].url)
-            _ = try? versionStore.snapshot(sheetID: first.id, text: firstText, label: "Avant fusion", manual: false)
+            _ = try? versionStore.snapshot(sheetID: first.id, text: firstText, label: String(localized: "Avant fusion"), manual: false)
             try store.mergeSheets(current.map(\.url))
             let total = current.reduce(0) { $0 + $1.stats.words }
             journal.setBaseline(total, for: first.id)
@@ -591,7 +612,7 @@ final class AppModel {
         let original = text
         var created: UUID?
         performLibraryChange {
-            _ = try? versionStore.snapshot(sheetID: id, text: original, label: "Avant scission", manual: false)
+            _ = try? versionStore.snapshot(sheetID: id, text: original, label: String(localized: "Avant scission"), manual: false)
             let url = root.findSheet(id)?.url ?? sheet.url
             try store.writeText(head + "\n", to: url)
             journal.setBaseline(TextStats(text: head).words, for: id)
@@ -703,7 +724,7 @@ final class AppModel {
     /// est d'abord enregistrée dans l'historique, pour pouvoir y revenir).
     func keepEditorVersion() {
         if let id = editingSheetID, let sheet = root.findSheet(id), let theirs = try? store.readText(at: sheet.url) {
-            _ = try? versionStore.snapshot(sheetID: id, text: theirs, label: "Modifiée par une autre app", manual: true)
+            _ = try? versionStore.snapshot(sheetID: id, text: theirs, label: String(localized: "Modifiée par une autre app"), manual: true)
             versions = versionStore.versions(for: id)
         }
         hasExternalConflict = false
@@ -950,7 +971,7 @@ final class AppModel {
         flush()
         do {
             let restored = try versionStore.text(of: version)
-            try versionStore.snapshot(sheetID: id, text: text, label: "Avant restauration", manual: false)
+            try versionStore.snapshot(sheetID: id, text: text, label: String(localized: "Avant restauration"), manual: false)
             try store.writeText(restored, to: sheet.url)
             knownModification = Self.modificationDate(of: sheet.url)
             replaceText(restored)
@@ -1027,12 +1048,18 @@ final class AppModel {
 
     /// iCloud Drive quand il est activé sur ce Mac, sinon le dossier Documents.
     static var defaultBackupFolder: URL {
+        let parent: URL
         if isICloudDriveAvailable {
-            return iCloudDrive.appendingPathComponent("Sauvegardes Feuillet", isDirectory: true)
+            parent = iCloudDrive
+        } else {
+            parent = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+                ?? FileManager.default.homeDirectoryForCurrentUser
         }
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-            ?? FileManager.default.homeDirectoryForCurrentUser
-        return documents.appendingPathComponent("Sauvegardes Feuillet", isDirectory: true)
+        // Le dossier porte le nom de la langue de l'interface ; s'il existe déjà sous son nom français
+        // (sauvegardes faites avant un changement de langue), on le garde.
+        let french = parent.appendingPathComponent("Sauvegardes Feuillet", isDirectory: true)
+        if FileManager.default.fileExists(atPath: french.path) { return french }
+        return parent.appendingPathComponent(String(localized: "Sauvegardes Feuillet"), isDirectory: true)
     }
 
     var backupFolder: URL {
@@ -1075,7 +1102,7 @@ final class AppModel {
         if UserDefaults.standard.bool(forKey: Prefs.backupEncrypted) {
             // Chiffrement demandé mais phrase introuvable : on ne retombe surtout pas sur une sauvegarde en clair.
             guard let secret = BackupSecret.load() else {
-                backupMessage = "Sauvegarde impossible : la phrase secrète est introuvable dans le trousseau. Redéfinis-la dans les réglages."
+                backupMessage = String(localized: "Sauvegarde impossible : la phrase secrète est introuvable dans le trousseau. Redéfinis-la dans les réglages.")
                 return
             }
             passphrase = secret
@@ -1102,7 +1129,7 @@ final class AppModel {
                 backups = list
                 backupMessage = nil
             case .failure(let error):
-                backupMessage = "La sauvegarde a échoué : \(error.localizedDescription)"
+                backupMessage = String(localized: "La sauvegarde a échoué : \(error.localizedDescription)")
             }
         }
     }
@@ -1119,7 +1146,8 @@ final class AppModel {
         flush()
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd HH'h'mm"
-        let name = "\(libraryURL.lastPathComponent) (sauvegarde du \(formatter.string(from: backup.date)))"
+        let backupDate = formatter.string(from: backup.date)
+        let name = String(localized: "\(libraryURL.lastPathComponent) (sauvegarde du \(backupDate))")
         let target = libraryURL.deletingLastPathComponent().appendingPathComponent(name, isDirectory: true)
         isBackingUp = true
         Task {
@@ -1226,7 +1254,7 @@ final class AppModel {
             return
         }
         isAuthenticating = true
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "déverrouiller votre bibliothèque") { success, _ in
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: String(localized: "déverrouiller votre bibliothèque")) { success, _ in
             Task { @MainActor in
                 self.isAuthenticating = false
                 if success {

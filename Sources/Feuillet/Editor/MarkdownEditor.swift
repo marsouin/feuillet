@@ -553,9 +553,9 @@ enum EditorFont {
     }
 
     static let systemChoices = [
-        Choice(id: "system-serif", label: "Sérif système (New York)"),
-        Choice(id: "system-sans", label: "Sans sérif système (San Francisco)"),
-        Choice(id: "system-mono", label: "Chasse fixe système (SF Mono)"),
+        Choice(id: "system-serif", label: String(localized: "Sérif système (New York)")),
+        Choice(id: "system-sans", label: String(localized: "Sans sérif système (San Francisco)")),
+        Choice(id: "system-mono", label: String(localized: "Chasse fixe système (SF Mono)")),
     ]
 
     static func base(named name: String, size: CGFloat) -> NSFont {
